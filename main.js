@@ -1088,3 +1088,129 @@ function downloadCSV() {
     }, 1000);
 
 }
+
+// =======================
+// 参加者番号入力
+// =======================
+
+participantNextButton.addEventListener("click", () => {
+
+    participantId =
+        participantIdInput.value.trim();
+
+    if (
+        !/^\d+$/.test(participantId) ||
+        Number(participantId) < 1
+    ) {
+
+        alert("参加者番号は1以上の整数で入力してください。");
+
+        return;
+
+    }
+
+    showScreen(startScreen);
+
+    saveProgress();
+
+});
+
+
+// =======================
+// 実験開始
+// =======================
+
+startButton.addEventListener("click", () => {
+
+    clearSavedProgress();
+
+    waitDeadline = null;
+
+    if (waitTimeout !== null) {
+        clearTimeout(waitTimeout);
+        waitTimeout = null;
+    }
+
+    if (waitInterval !== null) {
+        clearInterval(waitInterval);
+        waitInterval = null;
+    }
+
+    results = [];
+
+    conditionIndex = 0;
+    questionIndex = 0;
+
+    basePhase = true;
+    questionActive = false;
+    previousTask = null;
+    currentSetNumber = null;
+
+    generateConditions();
+    generateBlockQuestions();
+
+    showScreen(questionScreen);
+    generateQuestion();
+
+    saveProgress();
+
+});
+
+
+// =======================
+// 回答ボタン
+// =======================
+
+yesButton.addEventListener("click", () => {
+    checkAnswer(true);
+});
+
+noButton.addEventListener("click", () => {
+    checkAnswer(false);
+});
+
+
+// =======================
+// 起動時の保存データ確認
+// =======================
+
+window.addEventListener("load", () => {
+
+    const saved = getSavedProgress();
+
+    if (
+        !saved ||
+        !saved.participantId ||
+        !Array.isArray(saved.results)
+    ) {
+        return;
+    }
+
+    const shouldResume = confirm(
+        "前回のタスクスイッチング実験の保存データがあります。\n" +
+        "参加者番号：" + saved.participantId + "\n" +
+        "保存済み回答数：" + saved.results.length + "問\n\n" +
+        "OK：続きから再開する\nキャンセル：保存データを削除して新しく開始する"
+    );
+
+    if (shouldResume) {
+
+        restoreProgress(saved);
+
+    } else {
+
+        clearSavedProgress();
+        showScreen(participantScreen);
+
+    }
+
+});
+
+
+// =======================
+// CSVダウンロードボタン
+// =======================
+
+downloadButton.addEventListener("click", () => {
+    downloadCSV();
+});
