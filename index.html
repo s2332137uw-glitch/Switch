@@ -1,60 +1,227 @@
+// =======================
+// 参加者番号入力
+// =======================
+
+participantNextButton.addEventListener("click", () => {
+
+    participantId =
+        participantIdInput.value.trim();
+
+    if (
+        !/^\d+$/.test(participantId) ||
+        Number(participantId) < 1
+    ) {
+
+        alert("参加者番号は1以上の整数で入力してください。");
+
+        return;
+
+    }
+
+    showScreen(startScreen);
+
+    saveProgress();
+
+});
+
+
+// =======================
+// 実験開始
+// =======================
+
+startButton.addEventListener("click", () => {
+
+    // 新しく開始する場合は以前の保存データを消す
+    clearSavedProgress();
+
+    waitDeadline = null;
+
+    if (waitTimeout !== null) {
+        clearTimeout(waitTimeout);
+        waitTimeout = null;
+    }
+
+    if (waitInterval !== null) {
+        clearInterval(waitInterval);
+        waitInterval = null;
+    }
+
+    // 結果を初期化
+    results = [];
+
+    conditionIndex = 0;
+    questionIndex = 0;
+
+    basePhase = true;
+    questionActive = false;
+    previousTask = null;
+    currentSetNumber = null;
+
+    // 条件を生成して順番をシャッフル
+    generateConditions();
+
+    // ベース課題の4問を準備
+    generateBlockQuestions();
+
+    showScreen(questionScreen);
+
+    generateQuestion();
+
+    saveProgress();
+
+});
+
+
+// =======================
+// 回答ボタン
+// =======================
+
+yesButton.addEventListener("click", () => {
+
+    checkAnswer(true);
+
+});
+
+noButton.addEventListener("click", () => {
+
+    checkAnswer(false);
+
+});
+
+
+// =======================
+// 起動時に保存データがあれば再開を確認
+// =======================
+
+window.addEventListener("load", () => {
+
+    const saved = getSavedProgress();
+
+    if (
+        !saved ||
+        !saved.participantId ||
+        !Array.isArray(saved.results)
+    ) {
+
+        return;
+
+    }
+
+    const shouldResume = confirm(
+        "前回のタスクスイッチング実験の保存データがあります。\n" +
+        "参加者番号：" + saved.participantId + "\n" +
+        "保存済み回答数：" + saved.results.length + "問\n\n" +
+        "OK：続きから再開する\nキャンセル：保存データを削除して新しく開始する"
+    );
+
+    if (shouldResume) {
+
+        restoreProgress(saved);
+
+    } else {
+
+        clearSavedProgress();
+
+        showScreen(participantScreen);
+
+    }
+
+});
+
+
+// =======================
+// CSVダウンロードボタン
+// =======================
+
+downloadButton.addEventListener("click", () => {
+
+    downloadCSV();
+
+});
+
+
+
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <title>Task Switching Experiment</title>
+
+    <!-- CSSを読み込む -->
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <!-- 参加者番号入力画面 -->
     <div id="participantScreen">
+
         <h1>Task Switching課題</h1>
+
         <p>参加者番号を入力してください。</p>
-        <input type="text" id="participantId" placeholder="参加者番号">
+
+        <input
+            type="text"
+            id="participantId"
+            placeholder="参加者番号"
+        >
+
         <br>
+
         <button id="participantNextButton">次へ</button>
+
     </div>
 
-    <!-- 実験開始画面 -->
+
+    <!-- 課題説明画面 -->
     <div id="startScreen" style="display:none;">
+
         <h1>Task Switching課題</h1>
 
-        <h3>判断ルール</h3>
-
-        <p>① 奇数・偶数</p>
-        <p>奇数ならYES、偶数ならNO</p>
-
-        <br>
-
-        <p>② 5より大きい？</p>
-        <p>5より大きければYES、5より小さければNO</p>
-
-        <br>
+        <p>数字 → YES = 奇数　NO = 偶数</p>
+        <p>文字 → YES = 母音　NO = 子音</p>
 
         <button id="startButton">実験開始</button>
+
     </div>
+
 
     <!-- 問題画面 -->
     <div id="questionScreen" style="display:none;">
+
         <h2 id="taskLabel">奇数・偶数</h2>
+
         <h1 id="stimulus">7</h1>
 
         <button id="yesButton">YES</button>
         <button id="noButton">NO</button>
+
     </div>
+
 
     <!-- 待機画面 -->
     <div id="waitScreen" style="display:none;">
+
         <h1 id="waitLabel">お待ちください</h1>
+
     </div>
+
 
     <!-- 実験終了画面 -->
     <div id="finishScreen" style="display:none;">
+
         <h1>実験終了</h1>
-        <button id="downloadButton">結果を保存</button>
+
+        <button id="downloadButton">
+            結果を保存
+        </button>
+
     </div>
 
+
     <script src="main.js"></script>
+
 </body>
+
 </html>
