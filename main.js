@@ -1089,6 +1089,7 @@ function downloadCSV() {
 
 }
 
+
 // =======================
 // 参加者番号入力
 // =======================
@@ -1122,6 +1123,7 @@ participantNextButton.addEventListener("click", () => {
 
 startButton.addEventListener("click", () => {
 
+    // 新しく開始する場合は以前の保存データを消す
     clearSavedProgress();
 
     waitDeadline = null;
@@ -1136,6 +1138,7 @@ startButton.addEventListener("click", () => {
         waitInterval = null;
     }
 
+    // 結果を初期化
     results = [];
 
     conditionIndex = 0;
@@ -1146,10 +1149,14 @@ startButton.addEventListener("click", () => {
     previousTask = null;
     currentSetNumber = null;
 
+    // 条件を生成して順番をシャッフル
     generateConditions();
+
+    // ベース課題の4問を準備
     generateBlockQuestions();
 
     showScreen(questionScreen);
+
     generateQuestion();
 
     saveProgress();
@@ -1162,16 +1169,20 @@ startButton.addEventListener("click", () => {
 // =======================
 
 yesButton.addEventListener("click", () => {
+
     checkAnswer(true);
+
 });
 
 noButton.addEventListener("click", () => {
+
     checkAnswer(false);
+
 });
 
 
 // =======================
-// 起動時の保存データ確認
+// 起動時に保存データがあれば再開を確認
 // =======================
 
 window.addEventListener("load", () => {
@@ -1183,7 +1194,9 @@ window.addEventListener("load", () => {
         !saved.participantId ||
         !Array.isArray(saved.results)
     ) {
+
         return;
+
     }
 
     const shouldResume = confirm(
@@ -1200,6 +1213,7 @@ window.addEventListener("load", () => {
     } else {
 
         clearSavedProgress();
+
         showScreen(participantScreen);
 
     }
@@ -1212,5 +1226,8 @@ window.addEventListener("load", () => {
 // =======================
 
 downloadButton.addEventListener("click", () => {
+
     downloadCSV();
+
 });
+
